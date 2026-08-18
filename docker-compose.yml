@@ -1,0 +1,33 @@
+# mall-server 专属依赖：与 im-server 完全隔离（端口 3308/6380）
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mall-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: mall_server
+    ports:
+      - "3308:3306"
+    volumes:
+      - mall-mysql-data:/var/lib/mysql
+
+  redis:
+    image: redis:7-alpine
+    container_name: mall-redis
+    ports:
+      - "6380:6379"
+
+  app:
+    build: .
+    container_name: mall-server-app
+    depends_on:
+      - mysql
+      - redis
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mall_server?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATA_REDIS_HOST: redis
+    ports:
+      - "9091:9091"
+
+volumes:
+  mall-mysql-data:
